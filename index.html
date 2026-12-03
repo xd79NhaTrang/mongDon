@@ -51,9 +51,68 @@
         .animate-fade-in {
             animation: fadeIn 0.25s ease-out forwards;
         }
+
+        /* Định dạng riêng khi xuất PDF / In ấn */
+        @media print {
+            body {
+                background: #ffffff !important;
+                color: #000000 !important;
+            }
+            header, #toastContainer, .no-print {
+                display: none !important;
+            }
+            #printHeader {
+                display: block !important;
+            }
+            main {
+                max-width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .grid {
+                display: grid !important;
+                grid-template-columns: 1fr 1fr !important;
+                gap: 16px !important;
+            }
+            #formulaResultBody {
+                display: block !important;
+            }
+            .shadow-sm, .shadow-md, .shadow-lg {
+                box-shadow: none !important;
+            }
+            .bg-navy-900 {
+                background-color: #0f2544 !important;
+                color: #ffffff !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .bg-gradient-to-r {
+                background: #fde047 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            footer {
+                margin-top: 20px !important;
+                border-top: 1px solid #cbd5e1 !important;
+            }
+        }
     </style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col font-sans antialiased">
+
+    <!-- Tiêu đề chỉ hiển thị khi xuất PDF / In -->
+    <div id="printHeader" class="hidden border-b-2 border-navy-900 pb-3 mb-4 px-2">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-xl font-extrabold text-navy-900 uppercase">BẢNG TÍNH THỂ TÍCH BÊ TÔNG MÓNG ĐƠN</h1>
+                <p class="text-xs text-slate-600">Tiêu chuẩn tính toán hình học chóp cụt • Đơn vị đo: mm / m² / m³</p>
+            </div>
+            <div class="text-right text-xs font-mono text-slate-600">
+                <div id="printDate"></div>
+                <div class="font-bold text-navy-900">design by XD79</div>
+            </div>
+        </div>
+    </div>
 
     <!-- Header Kỹ Thuật -->
     <header class="bg-navy-900 text-white shadow-md border-b border-navy-800 sticky top-0 z-30">
@@ -71,14 +130,18 @@
                 </div>
             </div>
 
-            <div class="flex items-center gap-2">
-                <button id="btnReset" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl bg-navy-800 hover:bg-slate-700 text-slate-100 border border-slate-600/60 transition active:scale-95 cursor-pointer">
+            <div class="flex flex-wrap items-center gap-2">
+                <button id="btnReset" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium rounded-xl bg-navy-800 hover:bg-slate-700 text-slate-100 border border-slate-600/60 transition active:scale-95 cursor-pointer">
                     <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
                     <span>Đặt lại mặc định</span>
                 </button>
-                <button id="btnCopy" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-amber-400 hover:bg-amber-300 text-navy-950 shadow-sm transition active:scale-95 cursor-pointer">
+                <button id="btnCopy" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-amber-400 hover:bg-amber-300 text-navy-950 shadow-sm transition active:scale-95 cursor-pointer">
                     <i data-lucide="copy" class="w-4 h-4"></i>
                     <span>Sao chép kết quả</span>
+                </button>
+                <button id="btnExportPdf" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white shadow-sm transition active:scale-95 cursor-pointer">
+                    <i data-lucide="file-down" class="w-4 h-4"></i>
+                    <span>Xuất PDF</span>
                 </button>
             </div>
         </div>
@@ -105,161 +168,147 @@
                     </div>
 
                     <div class="p-5 space-y-5">
-                        <!-- Cảnh báo kiểm tra hợp lệ -->
-                        <div id="validationAlert" class="hidden animate-fade-in bg-red-50 border-l-4 border-red-500 text-red-800 p-3.5 rounded-r-xl text-xs sm:text-sm flex items-start gap-2.5">
-                            <i data-lucide="alert-triangle" class="w-5 h-5 text-red-600 shrink-0 mt-0.5"></i>
-                            <div id="validationMessage" class="font-medium leading-snug"></div>
-                        </div>
-
-                        <!-- Phần 1: Kích thước đế móng -->
+                        <!-- Nhóm 1: Kích thước đế móng -->
                         <div>
-                            <div class="flex items-center justify-between mb-2.5">
-                                <h3 class="text-xs font-bold uppercase tracking-wider text-navy-800 flex items-center gap-1.5">
-                                    <span class="w-5 h-5 rounded-md bg-navy-900 text-white inline-flex items-center justify-center text-[11px] font-mono">1</span>
-                                    Kích thước đế móng (a, b, h1)
-                                </h3>
+                            <div class="flex items-center gap-2 mb-3">
+                                <span class="w-2 h-2 rounded-full bg-navy-800"></span>
+                                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">1. Kích thước đế móng</h3>
                             </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                                <!-- Input a -->
-                                <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 focus-within:border-navy-800 focus-within:ring-2 focus-within:ring-navy-800/15 transition">
-                                    <label for="inputA" class="flex items-center justify-between text-xs font-medium text-slate-600 mb-1">
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                                <!-- Rộng móng a -->
+                                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80 focus-within:border-navy-800 focus-within:ring-2 focus-within:ring-navy-800/10 transition">
+                                    <label for="inputA" class="flex items-center justify-between text-xs font-semibold text-slate-600 mb-1">
                                         <span>Rộng móng</span>
-                                        <span class="font-mono font-bold text-red-600 bg-red-100/80 px-1.5 py-0.2 rounded">a</span>
+                                        <span class="font-mono font-bold text-navy-900 bg-slate-200/80 px-1.5 py-0.5 rounded">a</span>
                                     </label>
                                     <div class="relative flex items-center">
-                                        <input type="number" id="inputA" value="0" min="0" step="50" inputmode="numeric" enterkeyhint="next" class="calc-input w-full bg-white font-mono font-bold text-base text-red-600 px-2.5 py-1.5 rounded-lg border border-slate-300 focus:outline-none focus:border-navy-800">
+                                        <input id="inputA" type="number" inputmode="numeric" enterkeyhint="next" min="0" step="10" value="0" class="w-full bg-white font-mono text-base font-bold text-red-600 px-3 py-2 pr-10 rounded-lg border border-slate-300 focus:outline-none focus:border-navy-800">
+                                        <span class="absolute right-2.5 text-xs font-mono text-slate-400 pointer-events-none">mm</span>
                                     </div>
                                 </div>
 
-                                <!-- Input b -->
-                                <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 focus-within:border-navy-800 focus-within:ring-2 focus-within:ring-navy-800/15 transition">
-                                    <label for="inputB" class="flex items-center justify-between text-xs font-medium text-slate-600 mb-1">
+                                <!-- Dài móng b -->
+                                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80 focus-within:border-navy-800 focus-within:ring-2 focus-within:ring-navy-800/10 transition">
+                                    <label for="inputB" class="flex items-center justify-between text-xs font-semibold text-slate-600 mb-1">
                                         <span>Dài móng</span>
-                                        <span class="font-mono font-bold text-red-600 bg-red-100/80 px-1.5 py-0.2 rounded">b</span>
+                                        <span class="font-mono font-bold text-navy-900 bg-slate-200/80 px-1.5 py-0.5 rounded">b</span>
                                     </label>
                                     <div class="relative flex items-center">
-                                        <input type="number" id="inputB" value="0" min="0" step="50" inputmode="numeric" enterkeyhint="next" class="calc-input w-full bg-white font-mono font-bold text-base text-red-600 px-2.5 py-1.5 rounded-lg border border-slate-300 focus:outline-none focus:border-navy-800">
+                                        <input id="inputB" type="number" inputmode="numeric" enterkeyhint="next" min="0" step="10" value="0" class="w-full bg-white font-mono text-base font-bold text-red-600 px-3 py-2 pr-10 rounded-lg border border-slate-300 focus:outline-none focus:border-navy-800">
+                                        <span class="absolute right-2.5 text-xs font-mono text-slate-400 pointer-events-none">mm</span>
                                     </div>
                                 </div>
 
-                                <!-- Input h1 -->
-                                <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 focus-within:border-navy-800 focus-within:ring-2 focus-within:ring-navy-800/15 transition">
-                                    <label for="inputH1" class="flex items-center justify-between text-xs font-medium text-slate-600 mb-1">
+                                <!-- Cao đế móng h1 -->
+                                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80 focus-within:border-navy-800 focus-within:ring-2 focus-within:ring-navy-800/10 transition">
+                                    <label for="inputH1" class="flex items-center justify-between text-xs font-semibold text-slate-600 mb-1">
                                         <span>Cao đế móng</span>
-                                        <span class="font-mono font-bold text-red-600 bg-red-100/80 px-1.5 py-0.2 rounded">h1</span>
+                                        <span class="font-mono font-bold text-navy-900 bg-slate-200/80 px-1.5 py-0.5 rounded">h1</span>
                                     </label>
                                     <div class="relative flex items-center">
-                                        <input type="number" id="inputH1" value="0" min="0" step="10" inputmode="numeric" enterkeyhint="next" class="calc-input w-full bg-white font-mono font-bold text-base text-red-600 px-2.5 py-1.5 rounded-lg border border-slate-300 focus:outline-none focus:border-navy-800">
+                                        <input id="inputH1" type="number" inputmode="numeric" enterkeyhint="next" min="0" step="10" value="0" class="w-full bg-white font-mono text-base font-bold text-red-600 px-3 py-2 pr-10 rounded-lg border border-slate-300 focus:outline-none focus:border-navy-800">
+                                        <span class="absolute right-2.5 text-xs font-mono text-slate-400 pointer-events-none">mm</span>
                                     </div>
                                 </div>
                             </div>
                         </div>
 
-                        <hr class="border-slate-200/80">
+                        <hr class="border-slate-100">
 
-                        <!-- Phần 2: Kích thước cổ cột & phần vát -->
+                        <!-- Nhóm 2: Kích thước cổ cột & phần vát -->
                         <div>
-                            <div class="flex items-center justify-between mb-2.5">
-                                <h3 class="text-xs font-bold uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
-                                    <span class="w-5 h-5 rounded-md bg-amber-600 text-white inline-flex items-center justify-center text-[11px] font-mono">2</span>
-                                    Kích thước cổ cột &amp; phần vát (a', b', h2)
-                                </h3>
+                            <div class="flex items-center gap-2 mb-3">
+                                <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">2. Kích thước cổ cột &amp; phần vát</h3>
                             </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                                <!-- Input a' -->
-                                <div class="bg-amber-50/50 p-2.5 rounded-xl border border-amber-200/80 focus-within:border-amber-600 focus-within:ring-2 focus-within:ring-amber-600/15 transition">
-                                    <label for="inputA2" class="flex items-center justify-between text-xs font-medium text-slate-700 mb-1">
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                                <!-- Rộng cổ cột a' -->
+                                <div class="bg-amber-50/50 p-3 rounded-xl border border-amber-200/70 focus-within:border-amber-600 focus-within:ring-2 focus-within:ring-amber-500/15 transition">
+                                    <label for="inputA2" class="flex items-center justify-between text-xs font-semibold text-slate-600 mb-1">
                                         <span>Rộng cổ cột</span>
-                                        <span class="font-mono font-bold text-red-600 bg-red-100/80 px-1.5 py-0.2 rounded">a'</span>
+                                        <span class="font-mono font-bold text-amber-900 bg-amber-200/70 px-1.5 py-0.5 rounded">a'</span>
                                     </label>
-                                    <input type="number" id="inputA2" value="0" min="0" step="10" inputmode="numeric" enterkeyhint="next" class="calc-input w-full bg-white font-mono font-bold text-base text-red-600 px-2.5 py-1.5 rounded-lg border border-amber-300 focus:outline-none focus:border-amber-600">
+                                    <div class="relative flex items-center">
+                                        <input id="inputA2" type="number" inputmode="numeric" enterkeyhint="next" min="0" step="10" value="0" class="w-full bg-white font-mono text-base font-bold text-red-600 px-3 py-2 pr-10 rounded-lg border border-amber-300/80 focus:outline-none focus:border-amber-600">
+                                        <span class="absolute right-2.5 text-xs font-mono text-slate-400 pointer-events-none">mm</span>
+                                    </div>
                                 </div>
 
-                                <!-- Input b' -->
-                                <div class="bg-amber-50/50 p-2.5 rounded-xl border border-amber-200/80 focus-within:border-amber-600 focus-within:ring-2 focus-within:ring-amber-600/15 transition">
-                                    <label for="inputB2" class="flex items-center justify-between text-xs font-medium text-slate-700 mb-1">
+                                <!-- Dài cổ cột b' -->
+                                <div class="bg-amber-50/50 p-3 rounded-xl border border-amber-200/70 focus-within:border-amber-600 focus-within:ring-2 focus-within:ring-amber-500/15 transition">
+                                    <label for="inputB2" class="flex items-center justify-between text-xs font-semibold text-slate-600 mb-1">
                                         <span>Dài cổ cột</span>
-                                        <span class="font-mono font-bold text-red-600 bg-red-100/80 px-1.5 py-0.2 rounded">b'</span>
+                                        <span class="font-mono font-bold text-amber-900 bg-amber-200/70 px-1.5 py-0.5 rounded">b'</span>
                                     </label>
-                                    <input type="number" id="inputB2" value="0" min="0" step="10" inputmode="numeric" enterkeyhint="next" class="calc-input w-full bg-white font-mono font-bold text-base text-red-600 px-2.5 py-1.5 rounded-lg border border-amber-300 focus:outline-none focus:border-amber-600">
+                                    <div class="relative flex items-center">
+                                        <input id="inputB2" type="number" inputmode="numeric" enterkeyhint="next" min="0" step="10" value="0" class="w-full bg-white font-mono text-base font-bold text-red-600 px-3 py-2 pr-10 rounded-lg border border-amber-300/80 focus:outline-none focus:border-amber-600">
+                                        <span class="absolute right-2.5 text-xs font-mono text-slate-400 pointer-events-none">mm</span>
+                                    </div>
                                 </div>
 
-                                <!-- Input h2 -->
-                                <div class="bg-amber-50/50 p-2.5 rounded-xl border border-amber-200/80 focus-within:border-amber-600 focus-within:ring-2 focus-within:ring-amber-600/15 transition">
-                                    <label for="inputH2" class="flex items-center justify-between text-xs font-medium text-slate-700 mb-1">
-                                        <span>Cao móng vát</span>
-                                        <span class="font-mono font-bold text-red-600 bg-red-100/80 px-1.5 py-0.2 rounded">h2</span>
+                                <!-- Cao phần móng vát h2 -->
+                                <div class="bg-amber-50/50 p-3 rounded-xl border border-amber-200/70 focus-within:border-amber-600 focus-within:ring-2 focus-within:ring-amber-500/15 transition">
+                                    <label for="inputH2" class="flex items-center justify-between text-xs font-semibold text-slate-600 mb-1">
+                                        <span>Cao phần vát</span>
+                                        <span class="font-mono font-bold text-amber-900 bg-amber-200/70 px-1.5 py-0.5 rounded">h2</span>
                                     </label>
-                                    <input type="number" id="inputH2" value="0" min="0" step="10" inputmode="numeric" enterkeyhint="done" class="calc-input w-full bg-white font-mono font-bold text-base text-red-600 px-2.5 py-1.5 rounded-lg border border-amber-300 focus:outline-none focus:border-amber-600">
+                                    <div class="relative flex items-center">
+                                        <input id="inputH2" type="number" inputmode="numeric" enterkeyhint="done" min="0" step="10" value="0" class="w-full bg-white font-mono text-base font-bold text-red-600 px-3 py-2 pr-10 rounded-lg border border-amber-300/80 focus:outline-none focus:border-amber-600">
+                                        <span class="absolute right-2.5 text-xs font-mono text-slate-400 pointer-events-none">mm</span>
+                                    </div>
                                 </div>
                             </div>
+                        </div>
+
+                        <!-- Cảnh báo kiểm tra hợp lệ hình học -->
+                        <div id="validationAlert" class="hidden rounded-xl bg-red-50 border border-red-200 p-3 text-xs text-red-700 flex items-start gap-2.5 animate-fade-in">
+                            <i data-lucide="alert-triangle" class="w-4 h-4 text-red-600 shrink-0 mt-0.5"></i>
+                            <div id="validationMessage">Kích thước cổ cột không được lớn hơn kích thước đế móng.</div>
                         </div>
                     </div>
                 </div>
 
-                <!-- 2. Card Sơ đồ Mặt bằng móng SVG (Nằm ngay dưới thông số đầu vào) -->
+                <!-- 2. Card Bản vẽ Mặt bằng & Mặt cắt dọc móng SVG nằm ngay dưới Thông số đầu vào -->
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden">
-                    <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                    <div class="px-5 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
                         <div class="flex items-center gap-2">
-                            <span class="w-2.5 h-2.5 rounded-full bg-navy-800"></span>
-                            <h2 class="font-bold text-sm sm:text-base text-navy-900 uppercase tracking-wide">Bản vẽ Mặt bằng &amp; Mặt cắt móng</h2>
+                            <i data-lucide="compass" class="w-4 h-4 text-navy-800"></i>
+                            <h3 class="font-bold text-xs sm:text-sm uppercase tracking-wider text-navy-900">Bản vẽ mặt bằng &amp; mặt cắt dọc móng</h3>
                         </div>
-                        <span id="ratioBadge" class="text-xs font-mono bg-blue-50 text-navy-800 px-2.5 py-1 rounded-lg border border-blue-200 font-medium">
-                            a × b = 2200 × 1800 mm
-                        </span>
+                        <span id="ratioBadge" class="text-[11px] font-mono text-slate-500 bg-white px-2 py-0.5 rounded border border-slate-200">a × b = 0 × 0 mm</span>
                     </div>
 
-                    <!-- Khung vẽ SVG Blueprint (Mặt bằng trên - Mặt cắt dọc dưới thẳng hàng) -->
-                    <div class="blueprint-bg p-4 sm:p-5 flex flex-col items-center justify-center relative">
-                        <div class="w-full max-w-[540px] flex items-center justify-center">
-                            <svg id="footingSvg" viewBox="0 0 560 660" class="w-full h-auto drop-shadow-sm select-none" xmlns="http://www.w3.org/2000/svg">
-                                <defs>
-                                    <!-- Mẫu gạch chéo mặt cắt cổ cột -->
-                                    <pattern id="columnHatch" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
-                                        <line x1="0" y1="0" x2="0" y2="8" stroke="#9a3412" stroke-width="1.5" stroke-opacity="0.55" />
-                                    </pattern>
-                                    <!-- Mẫu hatch bê tông nhẹ cho mặt cắt móng -->
-                                    <pattern id="concreteHatch" width="12" height="12" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
-                                        <line x1="0" y1="0" x2="0" y2="12" stroke="#1e3a5f" stroke-width="1" stroke-opacity="0.16" />
-                                        <circle cx="6" cy="4" r="0.8" fill="#1e3a5f" fill-opacity="0.35" />
-                                        <circle cx="3" cy="9" r="0.7" fill="#1e3a5f" fill-opacity="0.3" />
-                                    </pattern>
-                                    <!-- Dấu gạch chéo chân đường kích thước (Architectural tick) -->
-                                    <marker id="dimTick" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-                                        <line x1="2" y1="8" x2="8" y2="2" stroke="#0284c7" stroke-width="1.8" />
-                                    </marker>
-                                    <marker id="dimTickAmber" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-                                        <line x1="2" y1="8" x2="8" y2="2" stroke="#b45309" stroke-width="1.8" />
-                                    </marker>
-                                </defs>
+                    <div class="p-4 blueprint-bg flex flex-col items-center justify-center">
+                        <!-- SVG Vẽ động tỷ lệ Mặt bằng & Mặt cắt dọc móng -->
+                        <svg id="footingSvg" viewBox="0 0 560 645" class="w-full max-w-[540px] h-auto select-none" role="img" aria-label="Bản vẽ mặt bằng và mặt cắt dọc móng đơn">
+                            <defs>
+                                <!-- Hatch gạch chéo cổ cột trên mặt bằng -->
+                                <pattern id="columnHatch" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+                                    <line x1="0" y1="0" x2="0" y2="8" stroke="#9a3412" stroke-width="1.3" stroke-opacity="0.55" />
+                                </pattern>
+                                <!-- Hatch bê tông mặt cắt dọc -->
+                                <pattern id="concreteHatch" width="14" height="14" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+                                    <line x1="0" y1="0" x2="0" y2="14" stroke="#64748b" stroke-width="0.9" stroke-opacity="0.28" />
+                                    <circle cx="7" cy="7" r="0.8" fill="#475569" fill-opacity="0.35" />
+                                </pattern>
+                                <!-- Mũi tên kích thước xanh -->
+                                <marker id="dimTick" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 2 8 L 8 2" stroke="#0284c7" stroke-width="1.8" />
+                                </marker>
+                                <!-- Mũi tên kích thước nâu cam -->
+                                <marker id="dimTickAmber" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 2 8 L 8 2" stroke="#b45309" stroke-width="1.8" />
+                                </marker>
+                            </defs>
 
-                                <!-- Nhóm hình học động được cập nhật bằng JS -->
-                                <g id="svgDynamicLayer"></g>
-                            </svg>
-                        </div>
-
-                        <!-- Chú giải màu sắc bản vẽ -->
-                        <div class="mt-2 flex flex-wrap items-center justify-center gap-3 sm:gap-4 text-xs text-slate-600 bg-white/90 backdrop-blur px-3.5 py-1.5 rounded-xl border border-slate-200">
-                            <div class="flex items-center gap-1.5">
-                                <span class="w-3.5 h-3.5 border-2 border-navy-900 bg-slate-100 inline-block rounded-sm"></span>
-                                <span>Đế &amp; vát móng (h1, h2)</span>
-                            </div>
-                            <div class="flex items-center gap-1.5">
-                                <span class="w-3.5 h-3.5 border-2 border-amber-800 bg-amber-100 inline-block rounded-sm"></span>
-                                <span>Cổ cột (a' × b')</span>
-                            </div>
-                            <div class="flex items-center gap-1.5">
-                                <span class="w-4 border-t border-dashed border-red-500 inline-block"></span>
-                                <span>Trục tim đối xứng</span>
-                            </div>
-                        </div>
+                            <!-- Nhóm vẽ động bằng JS -->
+                            <g id="svgDynamicLayer"></g>
+                        </svg>
                     </div>
                 </div>
 
             </div>
 
-            <!-- CỘT BÊN PHẢI: Kết quả thể tích, Diện tích trung gian & Công thức (6 cột trên desktop) -->
-            <div class="lg:col-span-6 flex flex-col gap-6">
             <!-- CỘT BÊN PHẢI: Khối thống nhất Kết quả & Công thức tính toán (6 cột trên desktop) -->
             <div class="lg:col-span-6 flex flex-col gap-6">
 
@@ -271,17 +320,36 @@
                             <h2 class="font-bold text-sm sm:text-base uppercase tracking-wide">Kết quả &amp; Công thức tính toán</h2>
                         </div>
                         
-                        <!-- Tùy chọn số chữ số thập phân -->
-                        <div class="flex items-center gap-1.5 bg-navy-800 px-2.5 py-1 rounded-lg border border-navy-700 text-xs">
-                            <span class="text-slate-300">Làm tròn:</span>
-                            <select id="decimalSelect" class="bg-navy-950 text-amber-300 font-mono font-bold px-1.5 py-0.5 rounded border border-navy-600 focus:outline-none cursor-pointer">
-                                <option value="2" selected>2 số lẻ</option>
-                                <option value="3">3 số lẻ</option>
-                            </select>
+                        <div class="flex items-center gap-2 no-print">
+                            <!-- Tùy chọn số chữ số thập phân -->
+                            <div class="flex items-center gap-1.5 bg-navy-800 px-2.5 py-1 rounded-lg border border-navy-700 text-xs">
+                                <span class="text-slate-300">Làm tròn:</span>
+                                <select id="decimalSelect" class="bg-navy-950 text-amber-300 font-mono font-bold px-1.5 py-0.5 rounded border border-navy-600 focus:outline-none cursor-pointer">
+                                    <option value="2" selected>2 số lẻ</option>
+                                    <option value="3">3 số lẻ</option>
+                                </select>
+                            </div>
+
+                            <!-- Nút Ẩn / Hiện kết quả & công thức -->
+                            <button id="btnToggleResult" type="button" aria-expanded="false" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-navy-950 font-bold text-xs shadow-xs transition active:scale-95 cursor-pointer">
+                                <i id="toggleResultIcon" data-lucide="eye" class="w-3.5 h-3.5"></i>
+                                <span id="toggleResultText">Hiện</span>
+                            </button>
                         </div>
                     </div>
 
-                    <div class="p-5 space-y-3.5">
+                    <!-- Thông báo tóm tắt khi đang ẩn -->
+                    <div id="formulaCollapsedPlaceholder" class="px-5 py-3.5 bg-slate-50/70 flex items-center justify-between gap-3 text-xs sm:text-sm text-slate-600 border-b border-slate-200/80 no-print">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-xl bg-navy-900/10 text-navy-900 flex items-center justify-center shrink-0">
+                                <i data-lucide="eye-off" class="w-4 h-4"></i>
+                            </div>
+                            <span>Chi tiết các bước tính (S1, S2, V1, V2) đang <strong>ẩn</strong>. Bấm <strong>Hiện</strong> ở góc trên để xem.</span>
+                        </div>
+                    </div>
+
+                    <!-- Nội dung chi tiết các bước trung gian & công thức (Mặc định ẩn với class hidden) -->
+                    <div id="formulaResultBody" class="hidden px-5 pt-5 pb-2 space-y-3.5 animate-fade-in">
                         <!-- Thông số tổng chiều cao -->
                         <div class="bg-slate-50 rounded-xl px-3.5 py-2 border border-slate-200/80 flex items-center justify-between text-xs">
                             <span class="text-slate-600 font-medium">Chiều cao toàn móng (H = h<sub class="text-[10px]">1</sub> + h<sub class="text-[10px]">2</sub>):</span>
@@ -382,8 +450,14 @@
                             </div>
                         </div>
 
-                        <!-- Bước 5: Tổng kết THỂ TÍCH MÓNG V = V1 + V2 (Tô vàng nổi bật chuẩn Excel) -->
-                        <div class="mt-2 bg-gradient-to-r from-amber-300 via-yellow-300 to-amber-300 rounded-2xl p-4 sm:p-5 border-2 border-amber-500/85 shadow-sm">
+                        <p class="text-[11px] text-slate-500 pt-1 italic">
+                            * Các kích thước nhập bằng mm được tự động quy đổi sang mét (÷ 1000) khi tính diện tích &amp; thể tích.
+                        </p>
+                    </div>
+
+                    <!-- Bước 5: Tổng kết THỂ TÍCH MÓNG V = V1 + V2 (LUÔN HIỆN) -->
+                    <div class="p-5">
+                        <div class="bg-gradient-to-r from-amber-300 via-yellow-300 to-amber-300 rounded-2xl p-4 sm:p-5 border-2 border-amber-500/85 shadow-sm">
                             <div class="flex flex-wrap items-center justify-between gap-3">
                                 <div class="space-y-1">
                                     <div class="flex items-center gap-2">
@@ -400,16 +474,12 @@
                                         <span id="valV" class="font-mono text-3xl sm:text-4xl font-extrabold text-navy-950 tracking-tight">1.66</span>
                                         <span class="text-sm font-bold text-navy-900 ml-0.5">m³</span>
                                     </div>
-                                    <button id="btnCopyCard" type="button" title="Sao chép kết quả" class="p-3 rounded-xl bg-navy-950 hover:bg-navy-800 text-amber-300 shadow-sm transition active:scale-95 cursor-pointer">
+                                    <button id="btnCopyCard" type="button" title="Sao chép kết quả" class="p-3 rounded-xl bg-navy-950 hover:bg-navy-800 text-amber-300 shadow-sm transition active:scale-95 cursor-pointer no-print">
                                         <i data-lucide="copy" class="w-5 h-5"></i>
                                     </button>
                                 </div>
                             </div>
                         </div>
-
-                        <p class="text-[11px] text-slate-500 pt-1 italic">
-                            * Các kích thước nhập bằng mm được tự động quy đổi sang mét (÷ 1000) khi tính diện tích &amp; thể tích.
-                        </p>
                     </div>
                 </div>
 
@@ -468,17 +538,17 @@
             btnReset: document.getElementById('btnReset'),
             btnCopy: document.getElementById('btnCopy'),
             btnCopyCard: document.getElementById('btnCopyCard'),
+            btnExportPdf: document.getElementById('btnExportPdf'),
+            btnToggleResult: document.getElementById('btnToggleResult'),
+            toggleResultIcon: document.getElementById('toggleResultIcon'),
+            toggleResultText: document.getElementById('toggleResultText'),
+            formulaResultBody: document.getElementById('formulaResultBody'),
+            formulaCollapsedPlaceholder: document.getElementById('formulaCollapsedPlaceholder'),
+            printDate: document.getElementById('printDate'),
             toastContainer: document.getElementById('toastContainer')
         };
 
-        let lastResult = {
-            a: 0, b: 0, h1: 0, a2: 0, b2: 0, h2: 0,
-            S1: 0, S2: 0, V1: 0, V2: 0, V: 0, decimals: 2
-        };
-
-        /**
-         * Hàm vẽ SVG đồng bộ Mặt bằng móng (trên) & Mặt cắt dọc móng (dưới)
-         */
+        let isResultVisible = false;
         function drawFootingSVG(a, b, h1, a2, b2, h2) {
             const safeA = Math.max(a, 1000);
             const safeB = Math.max(b, 1000);
@@ -837,6 +907,41 @@
 
         els.btnCopy.addEventListener('click', copyResultText);
         els.btnCopyCard.addEventListener('click', copyResultText);
+
+        // Nút Ẩn / Hiện phần Kết quả & Công thức tính toán (Mặc định đang ẩn)
+        els.btnToggleResult.addEventListener('click', () => {
+            isResultVisible = !isResultVisible;
+            if (isResultVisible) {
+                els.formulaResultBody.classList.remove('hidden');
+                els.formulaCollapsedPlaceholder.classList.add('hidden');
+                els.toggleResultText.textContent = 'Ẩn';
+                els.btnToggleResult.setAttribute('aria-expanded', 'true');
+                els.btnToggleResult.classList.remove('bg-amber-400', 'hover:bg-amber-300', 'text-navy-950');
+                els.btnToggleResult.classList.add('bg-slate-200', 'hover:bg-slate-300', 'text-navy-950');
+                els.toggleResultIcon.setAttribute('data-lucide', 'eye-off');
+            } else {
+                els.formulaResultBody.classList.add('hidden');
+                els.formulaCollapsedPlaceholder.classList.remove('hidden');
+                els.toggleResultText.textContent = 'Hiện';
+                els.btnToggleResult.setAttribute('aria-expanded', 'false');
+                els.btnToggleResult.classList.remove('bg-slate-200', 'hover:bg-slate-300');
+                els.btnToggleResult.classList.add('bg-amber-400', 'hover:bg-amber-300', 'text-navy-950');
+                els.toggleResultIcon.setAttribute('data-lucide', 'eye');
+            }
+            lucide.createIcons();
+        });
+
+        // Nút Xuất PDF (Mở hộp thoại In / Lưu dưới dạng PDF với đầy đủ kết quả & bản vẽ)
+        els.btnExportPdf.addEventListener('click', () => {
+            const now = new Date();
+            if (els.printDate) {
+                els.printDate.textContent = `Ngày xuất: ${now.toLocaleDateString('vi-VN')} ${now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}`;
+            }
+            showToast('Đang mở cửa sổ Xuất PDF / In báo cáo...');
+            setTimeout(() => {
+                window.print();
+            }, 200);
+        });
 
         // Chạy tính toán lần đầu khi tải trang
         calculate();
