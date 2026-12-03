@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tính Thể Tích Móng Đơn - Single Footing Volume Calculator</title>
+    <title>THỂ TÍCH MÓNG ĐƠN</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter & JetBrains Mono -->
@@ -103,10 +103,7 @@
     <!-- Tiêu đề chỉ hiển thị khi xuất PDF / In -->
     <div id="printHeader" class="hidden border-b-2 border-navy-900 pb-3 mb-4 px-2">
         <div class="flex items-center justify-between">
-            <div>
-                <h1 class="text-xl font-extrabold text-navy-900 uppercase">BẢNG TÍNH THỂ TÍCH BÊ TÔNG MÓNG ĐƠN</h1>
-                <p class="text-xs text-slate-600">Tiêu chuẩn tính toán hình học chóp cụt • Đơn vị đo: mm / m² / m³</p>
-            </div>
+            <h1 class="text-xl font-extrabold text-navy-900 uppercase">THỂ TÍCH MÓNG ĐƠN</h1>
             <div class="text-right text-xs font-mono text-slate-600">
                 <div id="printDate"></div>
                 <div class="font-bold text-navy-900">design by XD79</div>
@@ -121,13 +118,7 @@
                 <div class="bg-amber-400 text-navy-950 p-2 rounded-xl shadow-inner flex items-center justify-center">
                     <i data-lucide="layers" class="w-6 h-6 stroke-[2.5]"></i>
                 </div>
-                <div>
-                    <div class="flex items-center gap-2">
-                        <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">TÍNH THỂ TÍCH MÓNG ĐƠN</h1>
-                        <span class="hidden sm:inline-block px-2 py-0.5 text-[11px] font-mono font-semibold bg-navy-800 text-amber-300 rounded-md border border-navy-700">TCVN / EXCEL</span>
-                    </div>
-                    <p class="text-xs text-slate-300">Single Footing Concrete Volume Calculator</p>
-                </div>
+                <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white uppercase">THỂ TÍCH MÓNG ĐƠN</h1>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
@@ -488,10 +479,7 @@
     </main>
 
     <!-- Footer -->
-    <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs text-slate-500 mt-auto space-y-1.5">
-        <div>
-            Công cụ tính toán kết cấu bê tông cốt thép • Công thức chóp cụt chuẩn: <span class="font-mono text-slate-700">V = a·b·h1 + (h2/3)·(S1 + S2 + √(S1·S2))</span>
-        </div>
+    <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center mt-auto">
         <div class="font-mono font-bold text-navy-900 tracking-wider text-xs sm:text-sm">
             design by XD79
         </div>
@@ -499,263 +487,292 @@
 
     <script>
         // Khởi tạo icons Lucide
-        lucide.createIcons();
+        if (window.lucide) {
+            lucide.createIcons();
+        }
 
-        // Giá trị mặc định
-        const DEFAULTS = {
-            a: 0,
-            b: 0,
-            h1: 0,
-            a2: 0,
-            b2: 0,
-            h2: 0
-        };
+        // Lấy các phần tử DOM đầu vào
+        const inputA = document.getElementById('inputA');
+        const inputB = document.getElementById('inputB');
+        const inputH1 = document.getElementById('inputH1');
+        const inputA2 = document.getElementById('inputA2');
+        const inputB2 = document.getElementById('inputB2');
+        const inputH2 = document.getElementById('inputH2');
+        const decimalSelect = document.getElementById('decimalSelect');
 
-        // Tham chiếu các phần tử DOM
-        const els = {
-            inputA: document.getElementById('inputA'),
-            inputB: document.getElementById('inputB'),
-            inputH1: document.getElementById('inputH1'),
-            inputA2: document.getElementById('inputA2'),
-            inputB2: document.getElementById('inputB2'),
-            inputH2: document.getElementById('inputH2'),
-            decimalSelect: document.getElementById('decimalSelect'),
-            validationAlert: document.getElementById('validationAlert'),
-            validationMessage: document.getElementById('validationMessage'),
-            ratioBadge: document.getElementById('ratioBadge'),
-            svgDynamicLayer: document.getElementById('svgDynamicLayer'),
-            valTotalHeight: document.getElementById('valTotalHeight'),
-            s1FormulaText: document.getElementById('s1FormulaText'),
-            s2FormulaText: document.getElementById('s2FormulaText'),
-            v1FormulaText: document.getElementById('v1FormulaText'),
-            v2FormulaText: document.getElementById('v2FormulaText'),
-            vFormulaText: document.getElementById('vFormulaText'),
-            valS1: document.getElementById('valS1'),
-            valS2: document.getElementById('valS2'),
-            valV1: document.getElementById('valV1'),
-            valV2: document.getElementById('valV2'),
-            valV: document.getElementById('valV'),
-            btnReset: document.getElementById('btnReset'),
-            btnCopy: document.getElementById('btnCopy'),
-            btnCopyCard: document.getElementById('btnCopyCard'),
-            btnExportPdf: document.getElementById('btnExportPdf'),
-            btnToggleResult: document.getElementById('btnToggleResult'),
-            toggleResultIcon: document.getElementById('toggleResultIcon'),
-            toggleResultText: document.getElementById('toggleResultText'),
-            formulaResultBody: document.getElementById('formulaResultBody'),
-            formulaCollapsedPlaceholder: document.getElementById('formulaCollapsedPlaceholder'),
-            printDate: document.getElementById('printDate'),
-            toastContainer: document.getElementById('toastContainer')
-        };
+        // Các phần tử hiển thị kết quả & trạng thái
+        const valS1 = document.getElementById('valS1');
+        const valS2 = document.getElementById('valS2');
+        const valV1 = document.getElementById('valV1');
+        const valV2 = document.getElementById('valV2');
+        const valV = document.getElementById('valV');
+        const valTotalHeight = document.getElementById('valTotalHeight');
 
-        let isResultVisible = false;
+        const s1FormulaText = document.getElementById('s1FormulaText');
+        const s2FormulaText = document.getElementById('s2FormulaText');
+        const v1FormulaText = document.getElementById('v1FormulaText');
+        const v2FormulaText = document.getElementById('v2FormulaText');
+        const vFormulaText = document.getElementById('vFormulaText');
+
+        const ratioBadge = document.getElementById('ratioBadge');
+        const svgDynamicLayer = document.getElementById('svgDynamicLayer');
+        const validationAlert = document.getElementById('validationAlert');
+        const validationMessage = document.getElementById('validationMessage');
+
+        // Nút ẩn / hiện chi tiết kết quả & công thức
+        const btnToggleResult = document.getElementById('btnToggleResult');
+        const toggleResultIcon = document.getElementById('toggleResultIcon');
+        const toggleResultText = document.getElementById('toggleResultText');
+        const formulaResultBody = document.getElementById('formulaResultBody');
+        const formulaCollapsedPlaceholder = document.getElementById('formulaCollapsedPlaceholder');
+
+        let isDetailVisible = false;
+
+        btnToggleResult.addEventListener('click', () => {
+            isDetailVisible = !isDetailVisible;
+            btnToggleResult.setAttribute('aria-expanded', String(isDetailVisible));
+            if (isDetailVisible) {
+                formulaResultBody.classList.remove('hidden');
+                formulaCollapsedPlaceholder.classList.add('hidden');
+                toggleResultText.textContent = 'Ẩn';
+                toggleResultIcon.setAttribute('data-lucide', 'eye-off');
+            } else {
+                formulaResultBody.classList.add('hidden');
+                formulaCollapsedPlaceholder.classList.remove('hidden');
+                toggleResultText.textContent = 'Hiện';
+                toggleResultIcon.setAttribute('data-lucide', 'eye');
+            }
+            if (window.lucide) {
+                lucide.createIcons();
+            }
+        });
+
+        // Tối ưu nhập liệu trên điện thoại: chạm vào bôi đen, bấm Tiếp nhảy sang ô kế tiếp và bôi đen
+        const orderedInputs = [inputA, inputB, inputH1, inputA2, inputB2, inputH2];
+
+        orderedInputs.forEach((inputEl, idx) => {
+            // Bôi đen toàn bộ giá trị khi focus / chạm
+            inputEl.addEventListener('focus', () => {
+                setTimeout(() => {
+                    inputEl.select();
+                }, 10);
+            });
+
+            // Bắt phím Enter / Next trên bàn phím ảo
+            inputEl.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    if (idx < orderedInputs.length - 1) {
+                        const nextEl = orderedInputs[idx + 1];
+                        nextEl.focus();
+                        nextEl.select();
+                    } else {
+                        inputEl.blur();
+                    }
+                }
+            });
+
+            // Tính toán tức thì khi thay đổi giá trị
+            inputEl.addEventListener('input', calculateAndRender);
+        });
+
+        decimalSelect.addEventListener('change', calculateAndRender);
+
+        // Hàm hiển thị thông báo Toast
+        function showToast(message) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'bg-navy-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg border border-navy-700 flex items-center gap-2 animate-fade-in';
+            toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.25s ease';
+                setTimeout(() => toast.remove(), 260);
+            }, 2200);
+        }
+
+        // Hàm vẽ đồng bộ Mặt bằng móng & Mặt cắt dọc móng bằng SVG
         function drawFootingSVG(a, b, h1, a2, b2, h2) {
-            const safeA = Math.max(a, 1000);
-            const safeB = Math.max(b, 1000);
-            const safeH1 = Math.max(h1, 0);
-            const safeH2 = Math.max(h2, 0);
-            const safeA2 = a2 > 0 ? Math.min(Math.max(a2, 20), safeA * 0.95) : safeA * 0.22;
-            const safeB2 = b2 > 0 ? Math.min(Math.max(b2, 20), safeB * 0.95) : safeB * 0.22;
+            const cx = 280; // Trục tim đối xứng đứng X = 280
 
-            const cx = 280;
+            // Nếu thông số bằng 0, dùng tỷ lệ minh họa chuẩn để luôn hiển thị rõ hình dạng mặt bằng & mặt cắt
+            const hasDims = a > 0 && b > 0;
+            const dispA = hasDims ? a : 2200;
+            const dispB = hasDims ? b : 1800;
+            const dispH1 = (h1 > 0 || h2 > 0) ? h1 : 300;
+            const dispH2 = (h1 > 0 || h2 > 0) ? h2 : 300;
+            const dispA2 = a2 > 0 ? Math.min(a2, dispA * 0.92) : Math.round(dispA * 0.24);
+            const dispB2 = b2 > 0 ? Math.min(b2, dispB * 0.92) : Math.round(dispB * 0.16);
 
-            // 1. Tỷ lệ mặt bằng móng (khung tối đa 340 x 210)
-            const planMaxW = 330;
-            const planMaxH = 200;
-            const planScale = Math.min(planMaxW / safeA, planMaxH / safeB);
+            // 1. TÍNH TỶ LỆ MẶT BẰNG MÓNG (Khu vực Y: 38 -> 295)
+            const maxPlanW = 300;
+            const maxPlanH = 210;
+            const scalePlan = Math.min(maxPlanW / dispA, maxPlanH / dispB);
 
-            const W = safeA * planScale;
-            const H = safeB * planScale;
-            const wCol = safeA2 * planScale;
-            const hCol = safeB2 * planScale;
+            const planW = dispA * scalePlan;
+            const planH = dispB * scalePlan;
+            const planColW = Math.max(14, dispA2 * scalePlan);
+            const planColH = Math.max(12, dispB2 * scalePlan);
 
-            const planCy = 155;
-            const px1 = cx - W / 2;
-            const px2 = cx + W / 2;
-            const py1 = planCy - H / 2;
-            const py2 = planCy + H / 2;
+            const planCy = 165;
+            const px1 = cx - planW / 2;
+            const px2 = cx + planW / 2;
+            const py1 = planCy - planH / 2;
+            const py2 = planCy + planH / 2;
 
-            const pcx1 = cx - wCol / 2;
-            const pcx2 = cx + wCol / 2;
-            const pcy1 = planCy - hCol / 2;
-            const pcy2 = planCy + hCol / 2;
+            const pcx1 = cx - planColW / 2;
+            const pcx2 = cx + planColW / 2;
+            const pcy1 = planCy - planColH / 2;
+            const pcy2 = planCy + planColH / 2;
 
-            // 2. Tỷ lệ chiều cao mặt cắt dọc (đồng bộ bề rộng W và wCol thẳng hàng)
-            const totalH_mm = Math.max(safeH1 + safeH2, 300);
-            const secMaxH = 145;
-            const secScaleY = Math.min(planScale * 1.35, secMaxH / totalH_mm);
+            // 2. TÍNH TỶ LỆ MẶT CẮT DỌC MÓNG (Khu vực Y: 365 -> 610, đồng bộ chiều rộng planW & planColW)
+            const totalH = Math.max(100, dispH1 + dispH2);
+            const maxSecH = 125;
+            // Tỷ lệ chiều cao mặt cắt cân đối trực quan
+            const rawSecH1 = dispH1 > 0 ? Math.max(24, (dispH1 / totalH) * maxSecH) : 0;
+            const rawSecH2 = dispH2 > 0 ? Math.max(24, (dispH2 / totalH) * maxSecH) : 0;
+            const secColStub = 28; // Đoạn cổ cột nhô lên
 
-            const sH1 = safeH1 > 0 ? Math.max(safeH1 * secScaleY, 18) : (safeH2 === 0 ? 28 : 0);
-            const sH2 = safeH2 > 0 ? Math.max(safeH2 * secScaleY, 18) : (safeH1 === 0 ? 28 : 0);
-            const sHcol = 34;
+            const secBaseY = 562;
+            const secYTopBase = secBaseY - rawSecH1;
+            const secYTopSlope = secYTopBase - rawSecH2;
+            const secYTopCol = secYTopSlope - secColStub;
 
-            const baseY = 585;
-            const yTopBase = baseY - sH1;
-            const yTopSlope = yTopBase - sH2;
-            const yTopCol = yTopSlope - sHcol;
+            // Nhãn hiển thị kích thước
+            const lblA = a > 0 ? `a = ${a}` : 'a';
+            const lblB = b > 0 ? `b = ${b}` : 'b';
+            const lblA2 = a2 > 0 ? `a' = ${a2}` : "a'";
+            const lblB2 = b2 > 0 ? `b' = ${b2}` : "b'";
+            const lblH1 = h1 > 0 ? `h1 = ${h1}` : 'h1';
+            const lblH2 = h2 > 0 ? `h2 = ${h2}` : 'h2';
 
-            const sectionPolygon = [
-                `${px1},${baseY}`,
-                `${px2},${baseY}`,
-                `${px2},${yTopBase}`,
-                `${pcx2},${yTopSlope}`,
-                `${pcx2},${yTopCol}`,
-                `${pcx1},${yTopCol}`,
-                `${pcx1},${yTopSlope}`,
-                `${px1},${yTopBase}`
+            // Đa giác mặt cắt bê tông
+            const secPolygon = [
+                `${px1},${secBaseY}`,
+                `${px2},${secBaseY}`,
+                `${px2},${secYTopBase}`,
+                `${pcx2},${secYTopSlope}`,
+                `${pcx2},${secYTopCol}`,
+                `${pcx1},${secYTopCol}`,
+                `${pcx1},${secYTopSlope}`,
+                `${px1},${secYTopBase}`
             ].join(' ');
 
-            els.svgDynamicLayer.innerHTML = `
-                <!-- Tiêu đề Mặt bằng -->
-                <text x="${cx}" y="24" fill="#0f2544" font-size="13" font-weight="800" text-anchor="middle" letter-spacing="0.8">
-                    MẶT BẰNG MÓNG
-                </text>
+            svgDynamicLayer.innerHTML = `
+                <!-- ================= PHẦN 1: MẶT BẰNG MÓNG ================= -->
+                <text x="${cx}" y="24" fill="#0f2544" font-size="13" font-weight="800" text-anchor="middle" letter-spacing="0.8">MẶT BẰNG MÓNG</text>
 
-                <!-- Đường gióng đồng bộ từ Mặt bằng xuống Mặt cắt -->
-                <line x1="${px1}" y1="${py2}" x2="${px1}" y2="${yTopBase}" stroke="#94a3b8" stroke-width="0.9" stroke-dasharray="3,4" />
-                <line x1="${px2}" y1="${py2}" x2="${px2}" y2="${yTopBase}" stroke="#94a3b8" stroke-width="0.9" stroke-dasharray="3,4" />
-                <line x1="${pcx1}" y1="${pcy2}" x2="${pcx1}" y2="${yTopCol}" stroke="#d97706" stroke-width="0.8" stroke-dasharray="2,4" stroke-opacity="0.6" />
-                <line x1="${pcx2}" y1="${pcy2}" x2="${pcx2}" y2="${yTopCol}" stroke="#d97706" stroke-width="0.8" stroke-dasharray="2,4" stroke-opacity="0.6" />
+                <!-- Đường gióng thẳng hàng từ Mặt bằng xuống Mặt cắt -->
+                <line x1="${px1}" y1="${py2}" x2="${px1}" y2="${secYTopBase}" stroke="#94a3b8" stroke-width="0.9" stroke-dasharray="3,4" />
+                <line x1="${px2}" y1="${py2}" x2="${px2}" y2="${secYTopBase}" stroke="#94a3b8" stroke-width="0.9" stroke-dasharray="3,4" />
 
-                <!-- Đáy móng mặt bằng -->
-                <rect x="${px1}" y="${py1}" width="${W}" height="${H}" fill="#ffffff" stroke="#0f2544" stroke-width="2" />
+                <!-- Đế móng mặt bằng -->
+                <rect x="${px1}" y="${py1}" width="${planW}" height="${planH}" fill="#ffffff" stroke="#0f2544" stroke-width="2" />
 
-                <!-- 4 đường vát chéo góc móng -->
-                <line x1="${px1}" y1="${py1}" x2="${pcx1}" y2="${pcy1}" stroke="#475569" stroke-width="1.1" />
-                <line x1="${px2}" y1="${py1}" x2="${pcx2}" y2="${pcy1}" stroke="#475569" stroke-width="1.1" />
-                <line x1="${px1}" y1="${py2}" x2="${pcx1}" y2="${pcy2}" stroke="#475569" stroke-width="1.1" />
-                <line x1="${px2}" y1="${py2}" x2="${pcx2}" y2="${pcy2}" stroke="#475569" stroke-width="1.1" />
+                <!-- 4 đường chéo vát từ góc đế móng tới góc cổ cột -->
+                <line x1="${px1}" y1="${py1}" x2="${pcx1}" y2="${pcy1}" stroke="#334155" stroke-width="1.2" />
+                <line x1="${px2}" y1="${py1}" x2="${pcx2}" y2="${pcy1}" stroke="#334155" stroke-width="1.2" />
+                <line x1="${px2}" y1="${py2}" x2="${pcx2}" y2="${pcy2}" stroke="#334155" stroke-width="1.2" />
+                <line x1="${px1}" y1="${py2}" x2="${pcx1}" y2="${pcy2}" stroke="#334155" stroke-width="1.2" />
 
-                <!-- Cổ cột mặt bằng -->
-                <rect x="${pcx1}" y="${pcy1}" width="${wCol}" height="${hCol}" fill="#fef3c7" stroke="#9a3412" stroke-width="1.8" />
-                <rect x="${pcx1}" y="${pcy1}" width="${wCol}" height="${hCol}" fill="url(#columnHatch)" />
+                <!-- Cổ cột trên mặt bằng -->
+                <rect x="${pcx1}" y="${pcy1}" width="${planColW}" height="${planColH}" fill="url(#columnHatch)" stroke="#9a3412" stroke-width="1.8" />
 
                 <!-- Trục tim đối xứng ngang mặt bằng -->
-                <line x1="${px1 - 18}" y1="${planCy}" x2="${px2 + 18}" y2="${planCy}" stroke="#ef4444" stroke-width="1" stroke-dasharray="8,3,2,3" />
+                <line x1="${px1 - 18}" y1="${planCy}" x2="${px2 + 18}" y2="${planCy}" stroke="#dc2626" stroke-width="1" stroke-dasharray="8,3,2,3" />
 
                 <!-- Kích thước b (bên trái mặt bằng) -->
                 <line x1="${px1 - 36}" y1="${py1}" x2="${px1 - 6}" y2="${py1}" stroke="#0284c7" stroke-width="1" />
                 <line x1="${px1 - 36}" y1="${py2}" x2="${px1 - 6}" y2="${py2}" stroke="#0284c7" stroke-width="1" />
                 <line x1="${px1 - 28}" y1="${py1}" x2="${px1 - 28}" y2="${py2}" stroke="#0284c7" stroke-width="1.3" marker-start="url(#dimTick)" marker-end="url(#dimTick)" />
-                <text x="${px1 - 35}" y="${planCy + 4}" fill="#0369a1" font-size="12" font-weight="700" text-anchor="end">
-                    b=${b}
-                </text>
+                <text x="${px1 - 38}" y="${planCy}" fill="#0369a1" font-size="11.5" font-weight="700" text-anchor="middle" transform="rotate(-90 ${px1 - 38} ${planCy})">${lblB}</text>
 
                 <!-- Kích thước b' (bên phải mặt bằng) -->
-                <line x1="${pcx2 + 4}" y1="${pcy1}" x2="${px2 + 36}" y2="${pcy1}" stroke="#b45309" stroke-width="0.9" stroke-dasharray="2,2" />
-                <line x1="${pcx2 + 4}" y1="${pcy2}" x2="${px2 + 36}" y2="${pcy2}" stroke="#b45309" stroke-width="0.9" stroke-dasharray="2,2" />
-                <line x1="${px2 + 28}" y1="${pcy1}" x2="${px2 + 28}" y2="${pcy2}" stroke="#b45309" stroke-width="1.2" marker-start="url(#dimTickAmber)" marker-end="url(#dimTickAmber)" />
-                <text x="${px2 + 35}" y="${planCy + 4}" fill="#92400e" font-size="12" font-weight="700" text-anchor="start">
-                    b'=${b2}
-                </text>
+                <line x1="${pcx2 + 4}" y1="${pcy1}" x2="${px2 + 34}" y2="${pcy1}" stroke="#b45309" stroke-width="0.9" stroke-dasharray="2,2" />
+                <line x1="${pcx2 + 4}" y1="${pcy2}" x2="${px2 + 34}" y2="${pcy2}" stroke="#b45309" stroke-width="0.9" stroke-dasharray="2,2" />
+                <line x1="${px2 + 26}" y1="${pcy1}" x2="${px2 + 26}" y2="${pcy2}" stroke="#b45309" stroke-width="1.2" marker-start="url(#dimTickAmber)" marker-end="url(#dimTickAmber)" />
+                <text x="${px2 + 34}" y="${planCy + 4}" fill="#92400e" font-size="11.5" font-weight="700" text-anchor="start">${lblB2}</text>
 
-                <!-- Kích thước a' (phía dưới mặt bằng) -->
-                <line x1="${pcx1}" y1="${pcy2 + 4}" x2="${pcx1}" y2="${py2 + 28}" stroke="#b45309" stroke-width="0.9" stroke-dasharray="2,2" />
-                <line x1="${pcx2}" y1="${pcy2 + 4}" x2="${pcx2}" y2="${py2 + 28}" stroke="#b45309" stroke-width="0.9" stroke-dasharray="2,2" />
-                <line x1="${pcx1}" y1="${py2 + 22}" x2="${pcx2}" y2="${py2 + 22}" stroke="#b45309" stroke-width="1.2" marker-start="url(#dimTickAmber)" marker-end="url(#dimTickAmber)" />
-                <text x="${cx}" y="${py2 + 36}" fill="#92400e" font-size="12" font-weight="700" text-anchor="middle">
-                    a'=${a2}
-                </text>
+                <!-- Kích thước a' (dưới cổ cột trên mặt bằng) -->
+                <line x1="${pcx1}" y1="${pcy2 + 3}" x2="${pcx1}" y2="${py2 + 26}" stroke="#b45309" stroke-width="0.9" stroke-dasharray="2,2" />
+                <line x1="${pcx2}" y1="${pcy2 + 3}" x2="${pcx2}" y2="${py2 + 26}" stroke="#b45309" stroke-width="0.9" stroke-dasharray="2,2" />
+                <line x1="${pcx1}" y1="${py2 + 20}" x2="${pcx2}" y2="${py2 + 20}" stroke="#b45309" stroke-width="1.2" marker-start="url(#dimTickAmber)" marker-end="url(#dimTickAmber)" />
+                <text x="${cx}" y="${py2 + 34}" fill="#92400e" font-size="11.5" font-weight="700" text-anchor="middle">${lblA2}</text>
 
-                <!-- Tiêu đề Mặt cắt dọc -->
-                <text x="${cx}" y="335" fill="#0f2544" font-size="13" font-weight="800" text-anchor="middle" letter-spacing="0.8">
-                    MẶT CẮT DỌC MÓNG
-                </text>
+                <!-- ================= PHẦN 2: MẶT CẮT DỌC MÓNG ================= -->
+                <line x1="36" y1="336" x2="524" y2="336" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="6,4" />
+                <text x="${cx}" y="362" fill="#0f2544" font-size="13" font-weight="800" text-anchor="middle" letter-spacing="0.8">MẶT CẮT DỌC MÓNG</text>
 
                 <!-- Lớp bê tông lót đáy móng -->
-                <rect x="${px1 - 12}" y="${baseY}" width="${W + 24}" height="7" fill="#cbd5e1" stroke="#475569" stroke-width="1" />
+                <rect x="${px1 - 12}" y="${secBaseY}" width="${planW + 24}" height="7" fill="#cbd5e1" stroke="#64748b" stroke-width="1" />
 
-                <!-- Khối bê tông móng & cổ cột trên mặt cắt -->
-                <polygon points="${sectionPolygon}" fill="#f1f5f9" stroke="#0f2544" stroke-width="2" stroke-linejoin="round" />
-                <polygon points="${sectionPolygon}" fill="url(#concreteHatch)" />
+                <!-- Khối bê tông móng & cổ cột -->
+                <polygon points="${secPolygon}" fill="url(#concreteHatch)" stroke="#0f2544" stroke-width="2" stroke-linejoin="round" />
 
-                <!-- Đường phân chia đế móng h1 và vát móng h2 -->
-                <line x1="${px1}" y1="${yTopBase}" x2="${px2}" y2="${yTopBase}" stroke="#475569" stroke-width="1" stroke-dasharray="5,3" />
-
-                <!-- Nét cắt đỉnh cổ cột -->
-                <line x1="${pcx1 - 8}" y1="${yTopCol}" x2="${pcx2 + 8}" y2="${yTopCol}" stroke="#9a3412" stroke-width="1.6" />
-
-                <!-- Trục tim đối xứng đứng xuyên suốt mặt bằng & mặt cắt -->
-                <line x1="${cx}" y1="${py1 - 16}" x2="${cx}" y2="${baseY + 20}" stroke="#ef4444" stroke-width="1" stroke-dasharray="8,3,2,3" />
-
-                <!-- Kích thước a' trên đỉnh cổ cột mặt cắt -->
-                <line x1="${pcx1}" y1="${yTopCol - 4}" x2="${pcx1}" y2="${yTopCol - 22}" stroke="#b45309" stroke-width="0.9" />
-                <line x1="${pcx2}" y1="${yTopCol - 4}" x2="${pcx2}" y2="${yTopCol - 22}" stroke="#b45309" stroke-width="0.9" />
-                <line x1="${pcx1}" y1="${yTopCol - 16}" x2="${pcx2}" y2="${yTopCol - 16}" stroke="#b45309" stroke-width="1.2" marker-start="url(#dimTickAmber)" marker-end="url(#dimTickAmber)" />
-                <text x="${cx}" y="${yTopCol - 22}" fill="#92400e" font-size="11.5" font-weight="700" text-anchor="middle">
-                    a'=${a2}
-                </text>
-
-                <!-- Kích thước chiều cao h1 (bên phải) -->
-                ${h1 > 0 ? `
-                    <line x1="${px2 + 5}" y1="${baseY}" x2="${px2 + 34}" y2="${baseY}" stroke="#0284c7" stroke-width="1" />
-                    <line x1="${px2 + 5}" y1="${yTopBase}" x2="${px2 + 34}" y2="${yTopBase}" stroke="#0284c7" stroke-width="1" />
-                    <line x1="${px2 + 26}" y1="${baseY}" x2="${px2 + 26}" y2="${yTopBase}" stroke="#0284c7" stroke-width="1.3" marker-start="url(#dimTick)" marker-end="url(#dimTick)" />
-                    <text x="${px2 + 33}" y="${baseY - sH1 / 2 + 4}" fill="#0369a1" font-size="11.5" font-weight="700" text-anchor="start">
-                        h1=${h1}
-                    </text>
+                <!-- Đường ranh giới giữa đế móng h1 và móng vát h2 -->
+                ${rawSecH1 > 0 && rawSecH2 > 0 ? `
+                    <line x1="${px1}" y1="${secYTopBase}" x2="${px2}" y2="${secYTopBase}" stroke="#475569" stroke-width="1.1" stroke-dasharray="5,3" />
                 ` : ''}
 
-                <!-- Kích thước chiều cao vát h2 (bên phải) -->
-                ${h2 > 0 ? `
-                    <line x1="${pcx2 + 5}" y1="${yTopSlope}" x2="${px2 + 34}" y2="${yTopSlope}" stroke="#b45309" stroke-width="0.9" stroke-dasharray="2,2" />
-                    <line x1="${px2 + 26}" y1="${yTopBase}" x2="${px2 + 26}" y2="${yTopSlope}" stroke="#b45309" stroke-width="1.3" marker-start="url(#dimTickAmber)" marker-end="url(#dimTickAmber)" />
-                    <text x="${px2 + 33}" y="${yTopBase - sH2 / 2 + 4}" fill="#92400e" font-size="11.5" font-weight="700" text-anchor="start">
-                        h2=${h2}
-                    </text>
+                <!-- Nét cắt ngang đỉnh cổ cột -->
+                <line x1="${pcx1 - 8}" y1="${secYTopCol}" x2="${pcx2 + 8}" y2="${secYTopCol}" stroke="#9a3412" stroke-width="1.6" />
+
+                <!-- Trục tim đối xứng đứng xuyên suốt từ Mặt bằng qua Mặt cắt -->
+                <line x1="${cx}" y1="${py1 - 14}" x2="${cx}" y2="${secBaseY + 16}" stroke="#dc2626" stroke-width="1" stroke-dasharray="10,3,2,3" />
+
+                <!-- Kích thước cổ cột a' (trên đỉnh mặt cắt) -->
+                <line x1="${pcx1}" y1="${secYTopCol - 4}" x2="${pcx1}" y2="${secYTopCol - 22}" stroke="#b45309" stroke-width="0.9" />
+                <line x1="${pcx2}" y1="${secYTopCol - 4}" x2="${pcx2}" y2="${secYTopCol - 22}" stroke="#b45309" stroke-width="0.9" />
+                <line x1="${pcx1}" y1="${secYTopCol - 15}" x2="${pcx2}" y2="${secYTopCol - 15}" stroke="#b45309" stroke-width="1.2" marker-start="url(#dimTickAmber)" marker-end="url(#dimTickAmber)" />
+                <text x="${cx}" y="${secYTopCol - 21}" fill="#92400e" font-size="11.5" font-weight="700" text-anchor="middle">${lblA2}</text>
+
+                <!-- Kích thước chiều cao h1 (bên phải mặt cắt) -->
+                ${rawSecH1 > 0 ? `
+                    <line x1="${px2 + 5}" y1="${secBaseY}" x2="${px2 + 34}" y2="${secBaseY}" stroke="#0284c7" stroke-width="1" />
+                    <line x1="${px2 + 5}" y1="${secYTopBase}" x2="${px2 + 34}" y2="${secYTopBase}" stroke="#0284c7" stroke-width="1" />
+                    <line x1="${px2 + 26}" y1="${secBaseY}" x2="${px2 + 26}" y2="${secYTopBase}" stroke="#0284c7" stroke-width="1.3" marker-start="url(#dimTick)" marker-end="url(#dimTick)" />
+                    <text x="${px2 + 34}" y="${secBaseY - rawSecH1 / 2 + 4}" fill="#0369a1" font-size="11.5" font-weight="700" text-anchor="start">${lblH1}</text>
                 ` : ''}
 
-                <!-- Kích thước rộng đáy móng a (phía dưới mặt cắt) -->
-                <line x1="${px1}" y1="${baseY + 9}" x2="${px1}" y2="${baseY + 38}" stroke="#0284c7" stroke-width="1" />
-                <line x1="${px2}" y1="${baseY + 9}" x2="${px2}" y2="${baseY + 38}" stroke="#0284c7" stroke-width="1" />
-                <line x1="${px1}" y1="${baseY + 30}" x2="${px2}" y2="${baseY + 30}" stroke="#0284c7" stroke-width="1.3" marker-start="url(#dimTick)" marker-end="url(#dimTick)" />
-                <text x="${cx}" y="${baseY + 46}" fill="#0369a1" font-size="12.5" font-weight="700" text-anchor="middle">
-                    a = ${a} mm
-                </text>
+                <!-- Kích thước chiều cao vát h2 (bên phải mặt cắt) -->
+                ${rawSecH2 > 0 ? `
+                    <line x1="${pcx2 + 5}" y1="${secYTopSlope}" x2="${px2 + 34}" y2="${secYTopSlope}" stroke="#b45309" stroke-width="1" stroke-dasharray="2,2" />
+                    <line x1="${px2 + 26}" y1="${secYTopBase}" x2="${px2 + 26}" y2="${secYTopSlope}" stroke="#b45309" stroke-width="1.3" marker-start="url(#dimTickAmber)" marker-end="url(#dimTickAmber)" />
+                    <text x="${px2 + 34}" y="${secYTopBase - rawSecH2 / 2 + 4}" fill="#92400e" font-size="11.5" font-weight="700" text-anchor="start">${lblH2}</text>
+                ` : ''}
+
+                <!-- Kích thước rộng đáy móng a (dưới cùng mặt cắt) -->
+                <line x1="${px1}" y1="${secBaseY + 10}" x2="${px1}" y2="${secBaseY + 34}" stroke="#0284c7" stroke-width="1" />
+                <line x1="${px2}" y1="${secBaseY + 10}" x2="${px2}" y2="${secBaseY + 34}" stroke="#0284c7" stroke-width="1" />
+                <line x1="${px1}" y1="${secBaseY + 26}" x2="${px2}" y2="${secBaseY + 26}" stroke="#0284c7" stroke-width="1.3" marker-start="url(#dimTick)" marker-end="url(#dimTick)" />
+                <text x="${cx}" y="${secBaseY + 42}" fill="#0369a1" font-size="12" font-weight="700" text-anchor="middle">${lblA}</text>
             `;
         }
 
-        /**
-         * Hàm tính toán chính và cập nhật giao diện
-         */
-        function calculate() {
-            const a = Math.max(0, parseFloat(els.inputA.value) || 0);
-            const b = Math.max(0, parseFloat(els.inputB.value) || 0);
-            const h1 = Math.max(0, parseFloat(els.inputH1.value) || 0);
-            const a2 = Math.max(0, parseFloat(els.inputA2.value) || 0);
-            const b2 = Math.max(0, parseFloat(els.inputB2.value) || 0);
-            const h2 = Math.max(0, parseFloat(els.inputH2.value) || 0);
-            const decimals = parseInt(els.decimalSelect.value, 10) || 2;
+        // Hàm tính toán chính và cập nhật giao diện
+        function calculateAndRender() {
+            const a = Math.max(0, parseFloat(inputA.value) || 0);
+            const b = Math.max(0, parseFloat(inputB.value) || 0);
+            const h1 = Math.max(0, parseFloat(inputH1.value) || 0);
+            const a2 = Math.max(0, parseFloat(inputA2.value) || 0);
+            const b2 = Math.max(0, parseFloat(inputB2.value) || 0);
+            const h2 = Math.max(0, parseFloat(inputH2.value) || 0);
+            const decimals = parseInt(decimalSelect.value, 10) || 2;
 
-            // Kiểm tra cảnh báo hình học
+            // Kiểm tra cảnh báo hình học (chỉ cảnh báo khi đã nhập đế móng > 0)
             const warnings = [];
-            const isAllZero = (a === 0 && b === 0 && h1 === 0 && a2 === 0 && b2 === 0 && h2 === 0);
-            if (!isAllZero) {
-                if (a <= 0 || b <= 0) {
-                    warnings.push('Kích thước đáy móng a và b phải lớn hơn 0 mm.');
-                }
-                if (a2 > a || b2 > b) {
-                    warnings.push(`Kích thước cổ cột (${a2} × ${b2} mm) đang lớn hơn đáy móng (${a} × ${b} mm).`);
-                }
-                if (h1 === 0 && h2 === 0) {
-                    warnings.push('Chiều cao h1 và h2 đều bằng 0 nên thể tích móng bằng 0 m³.');
-                }
-            }
-            if (a2 > a || b2 > b) {
-                warnings.push(`Kích thước cổ cột (${a2} × ${b2} mm) đang lớn hơn đáy móng (${a} × ${b} mm).`);
-            }
-            if (h1 === 0 && h2 === 0) {
-                warnings.push('Chiều cao h1 và h2 đều bằng 0 nên thể tích móng bằng 0 m³.');
-            }
+            if (a > 0 && a2 > a) warnings.push(`rộng cổ cột a' (${a2} mm) > rộng móng a (${a} mm)`);
+            if (b > 0 && b2 > b) warnings.push(`dài cổ cột b' (${b2} mm) > dài móng b (${b} mm)`);
 
             if (warnings.length > 0) {
-                els.validationMessage.textContent = warnings.join(' ');
-                els.validationAlert.classList.remove('hidden');
+                validationMessage.textContent = `Lưu ý hình học: ${warnings.join(' và ')}.`;
+                validationAlert.classList.remove('hidden');
             } else {
-                els.validationAlert.classList.add('hidden');
+                validationAlert.classList.add('hidden');
             }
 
-            // Quy đổi sang mét
+            // Quy đổi mm -> m
             const a_m = a / 1000;
             const b_m = b / 1000;
             const h1_m = h1 / 1000;
@@ -763,188 +780,92 @@
             const b2_m = b2 / 1000;
             const h2_m = h2 / 1000;
 
-            // Tính toán diện tích và thể tích
+            // Diện tích S1, S2 (m2)
             const S1 = a_m * b_m;
             const S2 = a2_m * b2_m;
+
+            // Thể tích V1, V2 (m3)
             const V1 = S1 * h1_m;
             const V2 = (h2_m / 3) * (S1 + S2 + Math.sqrt(S1 * S2));
             const V = V1 + V2;
 
+            // Cập nhật số liệu
+            valS1.textContent = S1.toFixed(decimals);
+            valS2.textContent = S2.toFixed(decimals);
+            valV1.textContent = V1.toFixed(decimals);
+            valV2.textContent = V2.toFixed(decimals);
+            valV.textContent = V.toFixed(decimals);
+
             const totalH_mm = h1 + h2;
-            const totalH_m = (totalH_mm / 1000).toFixed(2);
+            valTotalHeight.textContent = `${totalH_mm} mm (${(totalH_mm / 1000).toFixed(2)} m)`;
+            ratioBadge.textContent = `a × b = ${a} × ${b} mm`;
 
-            // Cập nhật hiển thị
-            els.ratioBadge.textContent = `a × b = ${a} × ${b} mm`;
-            els.valTotalHeight.textContent = `${totalH_mm} mm (${totalH_m} m)`;
+            // Cập nhật biểu thức thay số
+            s1FormulaText.textContent = `= ${a_m.toFixed(2)} × ${b_m.toFixed(2)} (m²)`;
+            s2FormulaText.textContent = `= ${a2_m.toFixed(2)} × ${b2_m.toFixed(2)} (m²)`;
+            v1FormulaText.textContent = `= ${S1.toFixed(decimals)} × ${h1_m.toFixed(2)} (m³)`;
+            v2FormulaText.textContent = `= (${h2_m.toFixed(2)} / 3) × (${S1.toFixed(decimals)} + ${S2.toFixed(decimals)} + √(${S1.toFixed(decimals)} × ${S2.toFixed(decimals)}))`;
+            vFormulaText.textContent = `(= ${V1.toFixed(decimals)} + ${V2.toFixed(decimals)})`;
 
-            els.valS1.textContent = S1.toFixed(decimals);
-            els.valS2.textContent = S2.toFixed(decimals);
-            els.valV1.textContent = V1.toFixed(decimals);
-            els.valV2.textContent = V2.toFixed(decimals);
-            els.valV.textContent = V.toFixed(decimals);
-
-            els.s1FormulaText.textContent = `= ${a_m.toFixed(2)} × ${b_m.toFixed(2)} (m²)`;
-            els.s2FormulaText.textContent = `= ${a2_m.toFixed(2)} × ${b2_m.toFixed(2)} (m²)`;
-            els.v1FormulaText.textContent = `= ${S1.toFixed(decimals)} × ${h1_m.toFixed(2)} (m³)`;
-            els.v2FormulaText.textContent = `= (${h2_m.toFixed(2)} / 3) × (${S1.toFixed(decimals)} + ${S2.toFixed(decimals)} + √(${S1.toFixed(decimals)} × ${S2.toFixed(decimals)}))`;
-            els.vFormulaText.textContent = `(= ${V1.toFixed(decimals)} + ${V2.toFixed(decimals)})`;
-
-            lastResult = { a, b, h1, a2, b2, h2, S1, S2, V1, V2, V, decimals };
-
-            // Cập nhật bản vẽ SVG
+            // Vẽ lại bản vẽ Mặt bằng & Mặt cắt dọc SVG
             drawFootingSVG(a, b, h1, a2, b2, h2);
         }
 
-        // Gắn sự kiện lắng nghe thời gian thực cho tất cả ô nhập và chọn làm tròn
-        const inputs = [els.inputA, els.inputB, els.inputH1, els.inputA2, els.inputB2, els.inputH2, els.decimalSelect];
-        inputs.forEach(input => {
-            input.addEventListener('input', calculate);
-            input.addEventListener('change', calculate);
+        // Nút Đặt lại mặc định (về 0)
+        document.getElementById('btnReset').addEventListener('click', () => {
+            orderedInputs.forEach(el => { el.value = '0'; });
+            calculateAndRender();
+            showToast('Đã đặt lại toàn bộ thông số về 0');
         });
 
-        /**
-         * Hàm bôi đen toàn bộ giá trị trong ô input (tương thích tốt trên cả iOS Safari, Android Chrome & Desktop)
-         */
-        function selectAllInputText(el) {
-            if (!el) return;
-            setTimeout(() => {
-                try {
-                    el.select();
-                    if (typeof el.setSelectionRange === 'function') {
-                        const len = String(el.value).length;
-                        el.setSelectionRange(0, len);
-                    }
-                } catch (e) {
-                    el.select();
-                }
-            }, 15);
-        }
+        // Sao chép kết quả (dùng execCommand tương thích iframe)
+        function copyResults() {
+            const a = inputA.value || 0;
+            const b = inputB.value || 0;
+            const h1 = inputH1.value || 0;
+            const a2 = inputA2.value || 0;
+            const b2 = inputB2.value || 0;
+            const h2 = inputH2.value || 0;
 
-        // Tối ưu hóa trải nghiệm nhập liệu trên điện thoại:
-        // Chạm vào ô hoặc bấm "Tiếp" (Next / Enter) tự động chuyển sang ô kế tiếp và bôi đen toàn bộ số
-        const orderedCalcInputs = [
-            els.inputA,
-            els.inputB,
-            els.inputH1,
-            els.inputA2,
-            els.inputB2,
-            els.inputH2
-        ];
-
-        orderedCalcInputs.forEach((inputEl, idx) => {
-            inputEl.addEventListener('focus', () => {
-                selectAllInputText(inputEl);
-            });
-
-            inputEl.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter' || e.keyCode === 13) {
-                    e.preventDefault();
-                    const nextInput = orderedCalcInputs[idx + 1];
-                    if (nextInput) {
-                        nextInput.focus();
-                        selectAllInputText(nextInput);
-                    } else {
-                        inputEl.blur();
-                    }
-                }
-            });
-        });
-
-        // Hiển thị thông báo Toast nhỏ gọn (không dùng alert)
-        function showToast(message, type = 'success') {
-            const toast = document.createElement('div');
-            const bgClass = type === 'error' ? 'bg-red-600 text-white' : 'bg-navy-900 text-white border border-amber-400/50';
-            toast.className = `${bgClass} px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-medium animate-fade-in flex items-center gap-2`;
-            toast.textContent = message;
-            els.toastContainer.appendChild(toast);
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                toast.style.transition = 'opacity 0.25s ease';
-                setTimeout(() => toast.remove(), 250);
-            }, 2500);
-        }
-
-        // Nút đặt lại mặc định
-        els.btnReset.addEventListener('click', () => {
-            els.inputA.value = DEFAULTS.a;
-            els.inputB.value = DEFAULTS.b;
-            els.inputH1.value = DEFAULTS.h1;
-            els.inputA2.value = DEFAULTS.a2;
-            els.inputB2.value = DEFAULTS.b2;
-            els.inputH2.value = DEFAULTS.h2;
-            calculate();
-            showToast('Đã khôi phục thông số mặc định!');
-        });
-
-        // Hàm sao chép kết quả vào Clipboard
-        function copyResultText() {
-            const d = lastResult.decimals;
             const summary = [
-                '=== TÍNH THỂ TÍCH MÓNG ĐƠN ===',
-                `Kích thước đế móng: a = ${lastResult.a} mm, b = ${lastResult.b} mm, h1 = ${lastResult.h1} mm`,
-                `Kích thước cổ cột: a' = ${lastResult.a2} mm, b' = ${lastResult.b2} mm, h2 = ${lastResult.h2} mm`,
-                `Diện tích đáy móng S1 = ${lastResult.S1.toFixed(d)} m²`,
-                `Diện tích cổ cột S2 = ${lastResult.S2.toFixed(d)} m²`,
-                `Thể tích đế móng V1 = ${lastResult.V1.toFixed(d)} m³`,
-                `Thể tích phần vát V2 = ${lastResult.V2.toFixed(d)} m³`,
-                `TỔNG THỂ TÍCH MÓNG V = ${lastResult.V.toFixed(d)} m³`
+                'THỂ TÍCH MÓNG ĐƠN',
+                `- Đế móng: a = ${a} mm, b = ${b} mm, h1 = ${h1} mm`,
+                `- Cổ cột & phần vát: a' = ${a2} mm, b' = ${b2} mm, h2 = ${h2} mm`,
+                `- S1 = ${valS1.textContent} m², S2 = ${valS2.textContent} m²`,
+                `- V1 = ${valV1.textContent} m³, V2 = ${valV2.textContent} m³`,
+                `=> THỂ TÍCH MÓNG V = ${valV.textContent} m³`
             ].join('\n');
 
-            const textarea = document.createElement('textarea');
-            textarea.value = summary;
-            textarea.style.position = 'fixed';
-            textarea.style.opacity = '0';
-            document.body.appendChild(textarea);
-            textarea.select();
+            const tempArea = document.createElement('textarea');
+            tempArea.value = summary;
+            tempArea.style.position = 'fixed';
+            tempArea.style.left = '-9999px';
+            document.body.appendChild(tempArea);
+            tempArea.select();
             try {
                 document.execCommand('copy');
-                showToast('Đã sao chép kết quả tính toán vào bộ nhớ tạm!');
+                showToast('Đã sao chép kết quả tính toán!');
             } catch (err) {
-                showToast('Không thể sao chép tự động, vui lòng thử lại.', 'error');
+                showToast('Không thể sao chép tự động');
             }
-            document.body.removeChild(textarea);
+            document.body.removeChild(tempArea);
         }
 
-        els.btnCopy.addEventListener('click', copyResultText);
-        els.btnCopyCard.addEventListener('click', copyResultText);
+        document.getElementById('btnCopy').addEventListener('click', copyResults);
+        document.getElementById('btnCopyCard').addEventListener('click', copyResults);
 
-        // Nút Ẩn / Hiện phần Kết quả & Công thức tính toán (Mặc định đang ẩn)
-        els.btnToggleResult.addEventListener('click', () => {
-            isResultVisible = !isResultVisible;
-            if (isResultVisible) {
-                els.formulaResultBody.classList.remove('hidden');
-                els.formulaCollapsedPlaceholder.classList.add('hidden');
-                els.toggleResultText.textContent = 'Ẩn';
-                els.btnToggleResult.setAttribute('aria-expanded', 'true');
-                els.btnToggleResult.classList.remove('bg-amber-400', 'hover:bg-amber-300', 'text-navy-950');
-                els.btnToggleResult.classList.add('bg-slate-200', 'hover:bg-slate-300', 'text-navy-950');
-                els.toggleResultIcon.setAttribute('data-lucide', 'eye-off');
-            } else {
-                els.formulaResultBody.classList.add('hidden');
-                els.formulaCollapsedPlaceholder.classList.remove('hidden');
-                els.toggleResultText.textContent = 'Hiện';
-                els.btnToggleResult.setAttribute('aria-expanded', 'false');
-                els.btnToggleResult.classList.remove('bg-slate-200', 'hover:bg-slate-300');
-                els.btnToggleResult.classList.add('bg-amber-400', 'hover:bg-amber-300', 'text-navy-950');
-                els.toggleResultIcon.setAttribute('data-lucide', 'eye');
-            }
-            lucide.createIcons();
-        });
-
-        // Nút Xuất PDF (Mở hộp thoại In / Lưu dưới dạng PDF với đầy đủ kết quả & bản vẽ)
-        els.btnExportPdf.addEventListener('click', () => {
+        // Nút Xuất PDF / In
+        document.getElementById('btnExportPdf').addEventListener('click', () => {
             const now = new Date();
-            if (els.printDate) {
-                els.printDate.textContent = `Ngày xuất: ${now.toLocaleDateString('vi-VN')} ${now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}`;
-            }
-            showToast('Đang mở cửa sổ Xuất PDF / In báo cáo...');
-            setTimeout(() => {
-                window.print();
-            }, 200);
+            const pad = n => String(n).padStart(2, '0');
+            document.getElementById('printDate').textContent =
+                `Ngày xuất: ${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+            window.print();
         });
 
-        // Chạy tính toán lần đầu khi tải trang
-        calculate();
+        // Chạy tính toán & vẽ SVG ngay khi tải trang
+        window.addEventListener('DOMContentLoaded', calculateAndRender);
+        calculateAndRender();
     </script>
 </body>
 </html>
